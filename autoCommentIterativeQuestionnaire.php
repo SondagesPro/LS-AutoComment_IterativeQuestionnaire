@@ -7,7 +7,7 @@
  * @copyright 2014-2022 Denis Chenu <http://sondages.pro>
  * @copyright 2014-2022 Belgian Health Care Knowledge Centre (KCE) <http://kce.fgov.be>
  * @license AGPL v3
- * @version 4.2.2
+ * @version 4.2.4
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -2072,7 +2072,11 @@ class autoCommentIterativeQuestionnaire extends PluginBase {
 #                if(is_string($aString))
 #                    $sHtmlList[]=CHtml::tag("li",array(),$aString);
 #                else
-                    $sHtmlList[] = CHtml::tag("li",array(),current($aString));
+                    /* Text entered by respondents : must be encoded (XSS) */
+                    $sText = CHtml::encode(current($aString));
+                    /* Must not be evaluated by Expression Manager : use HTML entities for curly braces */
+                    $sText = str_replace(array('{', '}'), array('&#123;', '&#125;'), $sText);
+                    $sHtmlList[] = CHtml::tag("li",array(),$sText);
             }
             return Chtml::tag("ul",array('class'=>'aciq-answerstext'),implode("\n", $sHtmlList));
         }
